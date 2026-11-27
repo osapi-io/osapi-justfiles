@@ -13,6 +13,10 @@ records golangci-lint and deadcode in its `tool (...)` block:
 go get -tool golang.org/x/tools/cmd/deadcode
 ```
 
+`go-test-name-check` fails on each test file that has no production file of the
+same name in its directory. `export_test.go` and generated mocks are the
+exceptions. A directory in `go_test_name_skip` follows its own rule.
+
 `go-dead-check` runs `deadcode -test ./...`, and fails on each function that no
 `main` and no test reaches. No linter of golangci-lint finds such a function:
 `unused` skips an exported one, as API for other packages. golangci-lint skips
@@ -47,6 +51,7 @@ just go-fmt                # Reformat with the formatters of .golangci.yml
 just go-fmt-check          # Check formatting
 just go-vet                # Run golangci-lint
 just go-dead-check         # Fail on functions that nothing reaches
+just go-test-name-check    # Fail on a test file with no production file of its name
 just go-generate           # Run go generate
 just go-run *args          # Compile and run the main package
 just go-mod                # Download, then tidy the root and examples/
@@ -104,7 +109,8 @@ new package goes into a shard, with no change to the workflow.
 | `go_coverage_target` | `100`                               | Minimum total coverage; below this fails    |
 | `go_coverage_dir`    | `.coverage`                         | Where the recipes write the profile         |
 | `go_main_package`    | `main.go`                           | Entry point for builds                      |
-| `go_quick_checks`    | `go-mod-check`                      | The checks that share one CI job            |
+| `go_quick_checks`    | `go-mod-check go-test-name-check`   | The checks that share one CI job            |
+| `go_test_name_skip`  | (none)                              | Directories go-test-name-check skips        |
 | `go_slow_checks`     | `go-fmt-check go-vet go-dead-check` | The checks that each get a CI job           |
 | `go_shard_weight`    | `20000`                             | Lines of test code for each unit test shard |
 | `go_shard_max`       | `10`                                | The most unit test shards                   |
