@@ -33,17 +33,26 @@ go_coverage_dir := ".coverage"
 
 go_coverage_target := "100"
 # The checks of `go-test`, in two lists. `go-ci-checks` gives CI the same
-# lists: the quick checks share one job, and each slow check is a job. A
-# consumer adds its own checks by assigning the lists again, as it does
-# `go_coverage_target`. The unit tests are not in the lists: `go-test` runs
-# them in one `go-unit-cov-check`, and CI runs them in shards.
+# lists: the quick checks share one job, and each slow check is a job. The
+# unit tests are not in the lists: `go-test` runs them in one
+# `go-unit-cov-check`, and CI runs them in shards.
+#
+# Each list is the shared checks of this module and then the extra checks of
+# the consumer. A consumer adds its own checks to `go_extra_quick_checks` or
+# `go_extra_slow_checks`, and does not assign `go_quick_checks` or
+# `go_slow_checks`: a consumer that assigns a whole list does not get a check
+# that is added here later.
 
-go_quick_checks := "go-mod-check go-test-name-check"
+go_shared_quick_checks := "go-mod-check go-test-name-check"
+go_shared_slow_checks := "go-fmt-check go-vet go-dead-check"
+go_extra_quick_checks := ""
+go_extra_slow_checks := ""
+go_quick_checks := trim(go_shared_quick_checks + " " + go_extra_quick_checks)
+go_slow_checks := trim(go_shared_slow_checks + " " + go_extra_slow_checks)
 
 # Directories that go-test-name-check skips, separated by spaces.
 
 go_test_name_skip := ""
-go_slow_checks := "go-fmt-check go-vet go-dead-check"
 
 # `go-unit-plan` makes one shard for each `go_shard_weight` lines of test code,
 # up to `go_shard_max` shards.

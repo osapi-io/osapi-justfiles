@@ -102,18 +102,39 @@ coverage gate. CI runs the same checks in parallel jobs:
 Thus a check that a consumer adds to a list runs on a laptop and in CI, and a
 new package goes into a shard, with no change to the workflow.
 
+Each list is the shared checks of this module, then the extra checks of the
+consumer. A consumer puts its own checks in `go_extra_quick_checks` and
+`go_extra_slow_checks`, and leaves `go_quick_checks` and `go_slow_checks` alone.
+Then a check that this module adds later runs in each consumer, with no change
+there. A consumer that assigns a whole list still works, but it does not get the
+checks that are added here after it.
+
 ## Configuration
 
-| Variable             | Default                             | Purpose                                     |
-| -------------------- | ----------------------------------- | ------------------------------------------- |
-| `go_coverage_target` | `100`                               | Minimum total coverage; below this fails    |
-| `go_coverage_dir`    | `.coverage`                         | Where the recipes write the profile         |
-| `go_main_package`    | `main.go`                           | Entry point for builds                      |
-| `go_quick_checks`    | `go-mod-check go-test-name-check`   | The checks that share one CI job            |
-| `go_test_name_skip`  | (none)                              | Directories go-test-name-check skips        |
-| `go_slow_checks`     | `go-fmt-check go-vet go-dead-check` | The checks that each get a CI job           |
-| `go_shard_weight`    | `20000`                             | Lines of test code for each unit test shard |
-| `go_shard_max`       | `10`                                | The most unit test shards                   |
+| Variable                | Default     | Purpose                                           |
+| ----------------------- | ----------- | ------------------------------------------------- |
+| `go_coverage_target`    | `100`       | Minimum total coverage; below this fails          |
+| `go_coverage_dir`       | `.coverage` | Where the recipes write the profile               |
+| `go_main_package`       | `main.go`   | Entry point for builds                            |
+| `go_extra_quick_checks` | (none)      | The checks of the consumer that share one CI job  |
+| `go_extra_slow_checks`  | (none)      | The checks of the consumer that each get a CI job |
+| `go_test_name_skip`     | (none)      | Directories go-test-name-check skips              |
+| `go_shard_weight`       | `20000`     | Lines of test code for each unit test shard       |
+| `go_shard_max`          | `10`        | The most unit test shards                         |
+
+### Add a check
+
+Put the recipe in the consumer's justfile, and its name in an extra list:
+
+```just
+set allow-duplicate-variables := true
+
+import? '.just/remote/go.just'
+
+go_extra_slow_checks := "go-generate-check fixtures-test"
+```
+
+`go-test` and `go-ci-checks` then run the shared checks and these.
 
 ### Change a default
 
