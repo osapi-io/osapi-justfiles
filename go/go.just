@@ -38,7 +38,11 @@ go_coverage_target := "100"
 # `go_coverage_target`. The unit tests are not in the lists: `go-test` runs
 # them in one `go-unit-cov-check`, and CI runs them in shards.
 
-go_quick_checks := "go-mod-check"
+go_quick_checks := "go-mod-check go-test-name-check"
+
+# Directories that go-test-name-check skips, separated by spaces.
+
+go_test_name_skip := ""
 go_slow_checks := "go-fmt-check go-vet go-dead-check"
 
 # `go-unit-plan` makes one shard for each `go_shard_weight` lines of test code,
@@ -160,6 +164,32 @@ go-dead-check: _go-dead-deps
     if [ -n "$out" ]; then
         echo "$out"
         echo "Remove each function above, or call it."
+        exit 1
+    fi
+
+# Fail on each test file that has no production file of the same name in its
+# directory: foo.go has foo_test.go and foo_public_test.go. export_test.go and
+# the generated mocks (*.gen_test.go) are the exceptions. A directory named in
+# go_test_name_skip, such as an integration suite, follows its own rule.
+[group('go')]
+go-test-name-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out=$(git ls-files '*_test.go' | while read -r t; do
+        b=$(basename "$t")
+        case "$b" in export_test.go | *.gen_test.go) continue ;; esac
+        skip=0
+        for d in {{ go_test_name_skip }}; do
+            case "$t" in "$d"/*) skip=1 ;; esac
+        done
+        [ "$skip" = 1 ] && continue
+        p=${b%_public_test.go}
+        [ "$p" = "$b" ] && p=${b%_test.go}
+        [ -f "$(dirname "$t")/$p.go" ] || echo "$t"
+    done)
+    if [ -n "$out" ]; then
+        echo "$out"
+        echo "Name each test file above for its production file, or move its tests there."
         exit 1
     fi
 
