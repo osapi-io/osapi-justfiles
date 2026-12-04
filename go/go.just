@@ -320,7 +320,7 @@ go-cover-merge:
 # --- Fmt ---
 
 # golangci-lint formats, with the formatters that the .golangci.yml of the
-# repository enables, such as gofumpt, golines and goimports. Thus the format
+# repository enables, such as gofumpt, golines and gci. Thus the format
 # that go-fmt writes, go-fmt-check checks, and go-vet reports is one format,
 # from one version of each tool. golangci-lint skips generated files and
 # hidden directories, such as .worktrees.

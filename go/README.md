@@ -5,7 +5,7 @@ coverage. It uses [golangci-lint](https://golangci-lint.run) and `go test`.
 
 golangci-lint also formats. `go-fmt` and `go-fmt-check` run `golangci-lint fmt`
 with the formatters that the `.golangci.yml` of the repository enables, such as
-gofumpt, golines and goimports. Thus `go-fmt` writes, `go-fmt-check` checks and
+gofumpt, golines and gci. Thus `go-fmt` writes, `go-fmt-check` checks and
 `go-vet` reports the same format, from one version of each tool. The repository
 records golangci-lint and deadcode in its `tool (...)` block:
 
