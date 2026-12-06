@@ -186,10 +186,10 @@ go-test-name-check:
     set -euo pipefail
     out=$(git ls-files '*_test.go' | while read -r t; do
         b=$(basename "$t")
-        case "$b" in export_test.go | *.gen_test.go) continue ;; esac
+        case "$b" in (export_test.go | *.gen_test.go) continue ;; esac
         skip=0
         for d in {{ go_test_name_skip }}; do
-            case "$t" in "$d"/*) skip=1 ;; esac
+            case "$t" in ("$d"/*) skip=1 ;; esac
         done
         [ "$skip" = 1 ] && continue
         p=${b%_public_test.go}
