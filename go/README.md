@@ -15,7 +15,9 @@ go get -tool golang.org/x/tools/cmd/deadcode
 
 `go-test-name-check` fails on each test file that has no production file of the
 same name in its directory. `export_test.go` and generated mocks are the
-exceptions. A directory in `go_test_name_skip` follows its own rule.
+exceptions. A directory or a test file in `go_test_name_skip` follows its own
+rule. Name a test file there when it covers a concern that no production file
+owns, such as a round trip through a reader and a writer.
 
 `go-dead-check` runs `deadcode -test ./...`, and fails on each function that no
 `main` and no test reaches. No linter of golangci-lint finds such a function:
@@ -118,7 +120,7 @@ checks that are added here after it.
 | `go_main_package`       | `main.go`   | Entry point for builds                            |
 | `go_extra_quick_checks` | (none)      | The checks of the consumer that share one CI job  |
 | `go_extra_slow_checks`  | (none)      | The checks of the consumer that each get a CI job |
-| `go_test_name_skip`     | (none)      | Directories go-test-name-check skips              |
+| `go_test_name_skip`     | (none)      | Directories and test files it skips               |
 | `go_shard_weight`       | `20000`     | Lines of test code for each unit test shard       |
 | `go_shard_max`          | `10`        | The most unit test shards                         |
 

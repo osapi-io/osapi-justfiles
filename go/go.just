@@ -50,7 +50,9 @@ go_extra_slow_checks := ""
 go_quick_checks := trim(go_shared_quick_checks + " " + go_extra_quick_checks)
 go_slow_checks := trim(go_shared_slow_checks + " " + go_extra_slow_checks)
 
-# Directories that go-test-name-check skips, separated by spaces.
+# Directories and test files that go-test-name-check skips, separated by
+# spaces. A test file named for a concern that no production file owns, such
+# as a round trip through a reader and a writer, goes here by its path.
 
 go_test_name_skip := ""
 
@@ -179,7 +181,8 @@ go-dead-check: _go-dead-deps
 # Fail on each test file that has no production file of the same name in its
 # directory: foo.go has foo_test.go and foo_public_test.go. export_test.go and
 # the generated mocks (*.gen_test.go) are the exceptions. A directory named in
-# go_test_name_skip, such as an integration suite, follows its own rule.
+# go_test_name_skip, such as an integration suite, follows its own rule, as
+# does a test file named there.
 [group('go')]
 go-test-name-check:
     #!/usr/bin/env bash
@@ -189,7 +192,7 @@ go-test-name-check:
         case "$b" in (export_test.go | *.gen_test.go) continue ;; esac
         skip=0
         for d in {{ go_test_name_skip }}; do
-            case "$t" in ("$d"/*) skip=1 ;; esac
+            case "$t" in ("$d" | "$d"/*) skip=1 ;; esac
         done
         [ "$skip" = 1 ] && continue
         p=${b%_public_test.go}
