@@ -166,6 +166,8 @@ a few. Use squash and rebase to combine commits.
   requests. Tell how your change is different from that work, or how it adds to
   it.
 - **Examples.** Add examples or screenshots that show the effect of your change.
+- **Checks.** A pull request merges only when each check that branch protection
+  requires passes. `.github/repos.json` names them.
 - **Consumers.** Name the consumers that ran your change. If no real consumer
   ran a shared recipe, the recipe is not tested.
 - **Draft pull requests.** If your change is not complete but you want to
