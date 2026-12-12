@@ -27,6 +27,7 @@
       "strict": true,
       "contexts": [
         "Conventional Commits",
+        "go-test",
         "just-lint",
         "markdown-lint"
       ]

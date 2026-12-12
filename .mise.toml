@@ -1,3 +1,4 @@
 [tools]
+go = "1.27.5"
 just = "latest"
 uv = "latest"

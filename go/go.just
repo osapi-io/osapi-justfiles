@@ -205,6 +205,15 @@ go-test-name-check:
         exit 1
     fi
 
+# Fail on a second test method for one function, and on a custom message of a
+# testify assertion. A consumer declares the command with
+# `go get -tool github.com/osapi-io/osapi-justfiles/go/testshape`, then adds
+# this check to go_extra_quick_checks. It is not a shared check, because it
+# fails in a consumer whose go.mod has no such tool.
+[group('go')]
+go-test-shape-check:
+    go tool github.com/osapi-io/osapi-justfiles/go/testshape
+
 # --- Dev ---
 
 # Compile and run Go program

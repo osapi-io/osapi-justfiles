@@ -31,10 +31,25 @@ fetch:
     echo "$sha" > .just/remote/VERSION
     echo "osapi-justfiles $sha"
 
-# Check formatting
+# Check formatting, and test the Go module
 test:
     just --justfile just/just.just --working-directory . just-fmt-check
     just md-fmt-check
+    just testshape-test
+
+# Check and test the Go module go/testshape
+testshape-test:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for check in go-mod-check go-test-name-check; do
+        just --justfile go/go.just --working-directory go/testshape "$check"
+    done
+    cd go/testshape
+    gofmt -d .
+    [ -z "$(gofmt -l .)" ]
+    go vet ./...
+    go run .
+    go test -race -coverprofile="$(mktemp)" ./... | tee /dev/stderr | grep 'coverage: 100.0%' > /dev/null
 
 # Format and lint before committing
 ready:

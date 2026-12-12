@@ -54,6 +54,7 @@ just go-fmt-check          # Check formatting
 just go-vet                # Run golangci-lint
 just go-dead-check         # Fail on functions that nothing reaches
 just go-test-name-check    # Fail on a test file with no production file of its name
+just go-test-shape-check   # Fail on a second test method for a function, or a custom assertion message
 just go-generate           # Run go generate
 just go-run *args          # Compile and run the main package
 just go-mod                # Download, then tidy the root and examples/
@@ -63,6 +64,47 @@ just go-ci-checks          # The checks of go-test, as the JSON matrix of CI job
 just go-unit-plan          # The unit test shards, as the JSON matrix of CI jobs
 just go-unit-shard n pkgs  # Run one shard, and write its coverage profile
 just go-cover-merge        # Join the shards' profiles, and fail below the target
+```
+
+### The shape of the tests
+
+`go-test-shape-check` runs `testshape`, the Go module in [testshape](testshape).
+It checks two rules of the Test file conventions in the `CONTRIBUTING.md` of
+each Go repository:
+
+- One test method for each function. `TestGetWithALabel` fails when the package
+  has the function `Get` and no function `GetWithALabel`.
+- No custom message in a testify assertion.
+
+The consumer records the command in its `go.mod`, and adds the check to its own
+list:
+
+```bash
+go get -tool github.com/osapi-io/osapi-justfiles/go/testshape@latest
+```
+
+```just
+set allow-duplicate-variables
+
+go_extra_quick_checks := "go-test-shape-check"
+```
+
+The check is not in `go_shared_quick_checks`, because it fails in a consumer
+whose `go.mod` does not have the command.
+
+A test file states an exception with `//testshape:allow <rule> <reason>`. The
+rule is `method` or `message`. In the doc or the body of a function, the
+exception covers that function. Before the package clause, it covers the file.
+
+A consumer fixes its breaks when it adds the check. One with too many, such as
+osapi, lists them in `.testshape-known.txt` at its root. Each fix removes or
+changes its line, because the check fails for a line that no longer matches:
+
+```text
+# message <file> <count>
+message cmd/root_test.go 13
+# method <file> <name>
+method pkg/client/client_public_test.go TestGetWithALabel
 ```
 
 ### Nested Go modules

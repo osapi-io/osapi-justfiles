@@ -64,8 +64,12 @@ consumer at the same time. A change that renames or removes a recipe or a
 variable does this, and so does a change to the parameters of a recipe. Change
 those consumers in the same work.
 
-`just test` checks the format of each justfile and each markdown file, and
-changes no file. CI runs the same checks.
+`just test` checks the format of each justfile and each markdown file, and tests
+the Go module `go/testshape`. It changes no file. CI runs the same checks.
+
+A consumer gets `go/testshape` by its version in `go.mod`, not from `main`. Thus
+a change to it gets to a consumer only after a release with the tag
+`go/testshape/vX.Y.Z`.
 
 `raw.githubusercontent.com` keeps a cached copy for some minutes. Thus after the
 merge, the CI of a consumer can download the previous version. This does not

@@ -9,3 +9,13 @@ updates:
       default-days: 7
     commit-message:
       prefix: chore
+
+  - package-ecosystem: "gomod"
+    directory: "/go/testshape"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    commit-message:
+      prefix: chore
