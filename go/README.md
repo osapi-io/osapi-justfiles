@@ -19,6 +19,16 @@ exceptions. A directory or a test file in `go_test_name_skip` follows its own
 rule. Name a test file there when it covers a concern that no production file
 owns, such as a round trip through a reader and a writer.
 
+`go-lint-config-check` fails when `.golangci.yml` is not the shared template,
+`templates/.golangci.yml` of
+[osapi-io/specs](https://github.com/osapi-io/specs), with the module path of
+`go.mod` for `@@module@@`. It prints the difference. A repository adds it to
+`go_extra_quick_checks` when its copy is the template:
+
+```just
+go_extra_quick_checks := "go-lint-config-check"
+```
+
 `go-dead-check` runs `deadcode -test ./...`, and fails on each function that no
 `main` and no test reaches. No linter of golangci-lint finds such a function:
 `unused` skips an exported one, as API for other packages. golangci-lint skips
@@ -53,6 +63,7 @@ just go-fmt                # Reformat with the formatters of .golangci.yml
 just go-fmt-check          # Check formatting
 just go-vet                # Run golangci-lint
 just go-dead-check         # Fail on functions that nothing reaches
+just go-lint-config-check  # Fail when .golangci.yml is not the shared template
 just go-test-name-check    # Fail on a test file with no production file of its name
 just go-generate           # Run go generate
 just go-run *args          # Compile and run the main package

@@ -178,6 +178,24 @@ go-dead-check: _go-dead-deps
         exit 1
     fi
 
+# Fail when .golangci.yml is not the shared template, templates/.golangci.yml
+# of osapi-io/specs, with the module path of go.mod for @@module@@. A consumer
+# adds it to go_extra_quick_checks when its copy is the template. It reads the
+# commit that main of specs is at, as fetch does: the raw URL of a branch is
+# cached for five minutes (osapi-io/osapi-justfiles#108).
+[group('go')]
+go-lint-config-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    sha=$(git ls-remote https://github.com/osapi-io/specs refs/heads/main | cut -f1)
+    module=$(awk '/^module /{print $2; exit}' {{ go_git_root }}/go.mod)
+    want=$(curl -sSfL "https://raw.githubusercontent.com/osapi-io/specs/$sha/templates/.golangci.yml" | sed "s#@@module@@#${module}#")
+    if ! diff -u --label "templates/.golangci.yml at specs ${sha:0:8}" --label .golangci.yml \
+        <(printf '%s\n' "$want") {{ go_git_root }}/.golangci.yml; then
+        echo "Make .golangci.yml the copy of templates/.golangci.yml of osapi-io/specs, with ${module} for @@module@@." >&2
+        exit 1
+    fi
+
 # Fail on each test file that has no production file of the same name in its
 # directory: foo.go has foo_test.go and foo_public_test.go. export_test.go and
 # the generated mocks (*.gen_test.go) are the exceptions. A directory named in
