@@ -14,12 +14,11 @@ Thank you for your contribution to osapi-justfiles.
   finds the difference.
 - **Examine the work that exists.** Look for a pull request or an issue about
   the change. If you find one, use what it says in your work.
-- **Backward compatibility.** Make sure that your change does not stop a program
-  that uses osapi-justfiles. All repositories in the organization download these
-  files from `main`. Thus a change that breaks compatibility breaks all of them
-  at the same time. A change that keeps compatibility is more likely to merge.
-  If your change cannot keep it, open an issue first. Then the maintainers can
-  discuss the API change before you do the work.
+- **No backward compatibility.** When a change makes something old or
+  inconsistent, change it or delete it everywhere, in the same change. Do not
+  add a deprecated flag, a field for old callers, or a shim for an old setup.
+  For a change to the API, open an issue first. Then the maintainers can discuss
+  it before you do the work.
 
 ## Prerequisites
 
@@ -31,8 +30,8 @@ mise install
 
 - **[uv].** A Python package runner. `just md-fmt` uses it to run [mdformat]. It
   installs nothing into the repository.
-- **[just].** The task runner. Use it to build, test and format. If you do not
-  use mise, install just with `brew install just`.
+- **[just].** The task runner. Use it to build, test and format. Without mise,
+  install it with `brew install just`.
 
 A consumer needs the tools that each module it imports runs. `md` needs [uv].
 `go` needs a Go toolchain. The README of each module lists the tools that the
@@ -41,8 +40,9 @@ module needs.
 ### Coding agents
 
 This repository works with any coding agent that reads `AGENTS.md`. `CLAUDE.md`
-only points to `AGENTS.md`. Prepare your agent as its documentation tells you.
-This repository does not need a plugin or an extension.
+points to `AGENTS.md` and to the osapi-io constitution. Prepare your agent as
+its documentation tells you. This repository does not need a plugin or an
+extension.
 
 ## Making changes
 
@@ -55,7 +55,17 @@ curl -sSfL https://raw.githubusercontent.com/osapi-io/osapi-justfiles/refs/heads
 
 Then run the recipes of that consumer to make sure that the behavior is correct.
 
-Note: you can test a shared recipe only against a real consumer.
+Note: you can test a shared recipe only against a real consumer. In the
+description of the pull request, name the consumers that ran your change. If no
+real consumer ran a shared recipe, the recipe is not tested.
+
+Each consumer downloads these files from `main`. Thus a change can break each
+consumer at the same time. A change that renames or removes a recipe or a
+variable does this, and so does a change to the parameters of a recipe. Change
+those consumers in the same work.
+
+`just test` checks the format of each justfile and each markdown file, and
+changes no file. CI runs the same checks.
 
 `raw.githubusercontent.com` keeps a cached copy for some minutes. Thus after the
 merge, the CI of a consumer can download the previous version. This does not
@@ -120,15 +130,12 @@ requires.
 
 ## Before you commit
 
-Run `just ready` before you commit. It makes sure that the format of each
-justfile and each markdown file is correct:
+Run `just ready` before you commit. It corrects what a tool can correct, such as
+the format of each file:
 
 ```bash
 just ready
 ```
-
-`just test` checks the same format and changes no file. CI runs the justfile
-format check.
 
 ## Branches
 
@@ -168,8 +175,6 @@ a few. Use squash and rebase to combine commits.
 - **Examples.** Add examples or screenshots that show the effect of your change.
 - **Checks.** A pull request merges only when each check that branch protection
   requires passes. `.github/repos.json` names them.
-- **Consumers.** Name the consumers that ran your change. If no real consumer
-  ran a shared recipe, the recipe is not tested.
 - **Draft pull requests.** If your change is not complete but you want to
   discuss it, open the pull request as a draft. Start the discussion in a
   comment, not in the description. Then you can change the description later and
