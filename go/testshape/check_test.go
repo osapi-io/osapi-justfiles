@@ -137,6 +137,28 @@ func (s *PSuite) TestPut2() {}
 				"make each of its cases a row of the table of TestClientDo" + end,
 		},
 		{
+			name: "a variable that holds a function is a function, and another variable is not",
+			files: map[string]string{
+				"p/p.go": prod + `
+var GetStream, putTwo = func() {}, func() {}
+
+var GetLimit, GetNothing = 1, parse
+
+var GetLater func()
+`,
+				"p/p_test.go": head + `func (s *PSuite) TestGetStream() {}
+func (s *PSuite) TestPutTwo() {}
+func (s *PSuite) TestGetStreamFails() {}
+func (s *PSuite) TestGetLimit() {}
+`,
+			},
+			wantCode: 1,
+			wantOut: "p/p_test.go:15: TestGetStreamFails is a second test method for GetStream: " +
+				"make each of its cases a row of the table of TestGetStream\n" +
+				"p/p_test.go:16: TestGetLimit is a second test method for Get: " +
+				"make each of its cases a row of the table of TestGet" + end,
+		},
+		{
 			name: "each form of a custom assertion message fails",
 			files: map[string]string{
 				"p/p.go": prod,

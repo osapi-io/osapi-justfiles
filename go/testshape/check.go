@@ -226,11 +226,16 @@ func checkDir(
 		}
 		if !strings.HasSuffix(path, "_test.go") {
 			for _, d := range f.Decls {
-				if fd, ok := d.(*ast.FuncDecl); ok {
-					funcs[exported(fd.Name.Name)] = true
+				switch d := d.(type) {
+				case *ast.FuncDecl:
+					funcs[exported(d.Name.Name)] = true
 					// A test of a method may name its type too.
-					if t := recvType(fd); t != "" {
-						funcs[exported(t)+exported(fd.Name.Name)] = true
+					if t := recvType(d); t != "" {
+						funcs[exported(t)+exported(d.Name.Name)] = true
+					}
+				case *ast.GenDecl:
+					for _, name := range funcVars(d) {
+						funcs[exported(name)] = true
 					}
 				}
 			}
@@ -250,6 +255,30 @@ func checkDir(
 	}
 
 	return out, nil
+}
+
+// funcVars are the variables of d that hold a function, such as
+// var GetStream = func() {}, which a test of its caller replaces.
+func funcVars(
+	d *ast.GenDecl,
+) []string {
+	var names []string
+	for _, spec := range d.Specs {
+		v, ok := spec.(*ast.ValueSpec)
+		if !ok {
+			continue
+		}
+		for i, name := range v.Names {
+			if i >= len(v.Values) {
+				break
+			}
+			if _, ok := v.Values[i].(*ast.FuncLit); ok {
+				names = append(names, name.Name)
+			}
+		}
+	}
+
+	return names
 }
 
 // recvType is the name of the type of the receiver of fd, or empty for a
