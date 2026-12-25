@@ -41,9 +41,15 @@ import? '.just/remote/md.just'
 
 # Fetch shared justfiles from osapi-justfiles
 fetch:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    sha=$(git ls-remote https://github.com/osapi-io/osapi-justfiles refs/heads/main | cut -f1)
+    base="https://raw.githubusercontent.com/osapi-io/osapi-justfiles/$sha"
     mkdir -p .just/remote
-    curl -sSfL https://raw.githubusercontent.com/osapi-io/osapi-justfiles/refs/heads/main/go/go.just -o .just/remote/go.just
-    curl -sSfL https://raw.githubusercontent.com/osapi-io/osapi-justfiles/refs/heads/main/md/md.just -o .just/remote/md.just
+    for module in go md; do
+        curl -sSfL --retry 3 --retry-all-errors "$base/$module/$module.just" -o ".just/remote/$module.just"
+    done
+    echo "$sha" > .just/remote/VERSION
 ```
 
 Then run `just fetch` to download the shared recipes. After that, you can run
