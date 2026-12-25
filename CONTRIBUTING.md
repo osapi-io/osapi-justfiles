@@ -46,11 +46,11 @@ extension.
 
 ## Making changes
 
-Edit the `.just` files. To test a change before it merges, change the `fetch`
-recipe of a consumer to download from your branch:
+Edit the `.just` files. To test a change before it merges, add `-b your-branch`
+to the `git clone` of the `fetch` recipe of a consumer:
 
 ```bash
-curl -sSfL https://raw.githubusercontent.com/osapi-io/osapi-justfiles/refs/heads/your-branch/md/md.just -o .just/remote/md.just
+git clone -q --depth 1 -b your-branch https://github.com/osapi-io/osapi-justfiles "$src" && break
 ```
 
 Then run the recipes of that consumer to make sure that the behavior is correct.
@@ -66,11 +66,6 @@ those consumers in the same work.
 
 `just test` checks the format of each justfile and each markdown file, and
 changes no file. CI runs the same checks.
-
-`raw.githubusercontent.com` keeps a cached copy for some minutes. Thus after the
-merge, the CI of a consumer can download the previous version. This does not
-show that the change is broken. If this occurs, run the CI of the consumer
-again.
 
 ## Recipe conventions
 

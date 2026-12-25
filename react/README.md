@@ -16,11 +16,17 @@ import? '.just/remote/react.just'
 fetch:
     #!/usr/bin/env bash
     set -euo pipefail
-    sha=$(git ls-remote https://github.com/osapi-io/osapi-justfiles refs/heads/main | cut -f1)
-    base="https://raw.githubusercontent.com/osapi-io/osapi-justfiles/$sha"
+    src=$(mktemp -d)
+    trap 'rm -rf "$src"' EXIT
+    for try in 1 2 3; do
+        git clone -q --depth 1 https://github.com/osapi-io/osapi-justfiles "$src" && break
+        [ "$try" = 3 ] && exit 1
+        sleep 10
+    done
+    sha=$(git -C "$src" rev-parse HEAD)
     mkdir -p .just/remote
     for module in react; do
-        curl -sSfL --retry 3 --retry-all-errors "$base/$module/$module.just" -o ".just/remote/$module.just"
+        cp "$src/$module/$module.just" .just/remote/
     done
     echo "$sha" > .just/remote/VERSION
 ```
