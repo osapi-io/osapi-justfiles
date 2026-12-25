@@ -14,8 +14,15 @@ import? '.just/remote/ansible.just'
 
 # Fetch shared justfiles from osapi-justfiles
 fetch:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    sha=$(git ls-remote https://github.com/osapi-io/osapi-justfiles refs/heads/main | cut -f1)
+    base="https://raw.githubusercontent.com/osapi-io/osapi-justfiles/$sha"
     mkdir -p .just/remote
-    curl -sSfL https://raw.githubusercontent.com/osapi-io/osapi-justfiles/refs/heads/main/ansible/ansible.just -o .just/remote/ansible.just
+    for module in ansible; do
+        curl -sSfL --retry 3 --retry-all-errors "$base/$module/$module.just" -o ".just/remote/$module.just"
+    done
+    echo "$sha" > .just/remote/VERSION
 ```
 
 Then run these recipes:
